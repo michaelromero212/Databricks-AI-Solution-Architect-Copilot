@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-dotenv
+pydantic
+openai
+httpx
+databricks-sql-connector
+databricks-cli
+pandas
+plotly
+dash
+dash-bootstrap-components
+pytest
+
