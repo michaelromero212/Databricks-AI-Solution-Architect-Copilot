@@ -161,5 +161,29 @@ async def get_metrics_insights():
         print(f"Error in get_metrics_insights: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.get("/api/databricks/warehouse-status")
+async def get_warehouse_status():
+    """Check the live status of the SQL Warehouse."""
+    from backend.databricks.db_client import db_client
+    status = db_client.get_warehouse_status()
+    return {"status": status}
+
+@app.post("/api/databricks/run-job/{job_id}")
+async def run_databricks_job(job_id: str):
+    """Trigger a Databricks Job."""
+    from backend.databricks.db_client import db_client
+    result = db_client.run_job(job_id)
+    if result["status"] == "ERROR":
+        raise HTTPException(status_code=500, detail=result["message"])
+    return result
+
+@app.get("/api/databricks/run-status/{run_id}")
+async def get_run_status(run_id: str):
+    """Check the status of a specific job run."""
+    from backend.databricks.db_client import db_client
+    result = db_client.get_run_status(run_id)
+    return result
+
 if __name__ == "__main__":
+
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)

@@ -32,8 +32,6 @@ class DatabricksClient:
 
     def insert_dataframe(self, table_name, df):
         """Inserts a pandas DataFrame into a Databricks table."""
-        # Note: In a real PS engagement, we might use DBUtils or larger batch inserts.
-        # For POC, we'll use parameterized inserts for simplicity.
         if df.empty:
             return
 
@@ -54,6 +52,64 @@ class DatabricksClient:
         except Exception as e:
             print(f"Error inserting data: {e}")
             return False
+
+    def get_warehouse_status(self):
+        """Gets the status of the SQL Warehouse using Databricks CLI."""
+        import subprocess
+        import json
+        
+        warehouse_id = os.getenv("DATABRICKS_WAREHOUSE_ID")
+        if not warehouse_id:
+            return "UNKNOWN (ID missing)"
+
+        try:
+            # Note: Using CLI v0.18+ syntax
+            cmd = ["databricks", "sql", "warehouses", "get", warehouse_id]
+            result = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "DATABRICKS_TOKEN": self.access_token, "DATABRICKS_HOST": f"https://{self.server_hostname}"})
+            
+            if result.returncode == 0:
+                data = json.loads(result.stdout)
+                return data.get("state", "UNKNOWN")
+            return f"ERROR: {result.stderr.strip()[:100]}"
+        except Exception as e:
+            return f"EXCEPTION: {str(e)}"
+
+    def run_job(self, job_id):
+        """Triggers a Databricks Job run."""
+        import subprocess
+        import json
+
+        try:
+            cmd = ["databricks", "jobs", "run-now", str(job_id)]
+            result = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "DATABRICKS_TOKEN": self.access_token, "DATABRICKS_HOST": f"https://{self.server_hostname}"})
+            
+            if result.returncode == 0:
+                data = json.loads(result.stdout)
+                return {"status": "SUCCESS", "run_id": data.get("run_id")}
+            return {"status": "ERROR", "message": result.stderr.strip()}
+        except Exception as e:
+            return {"status": "EXCEPTION", "message": str(e)}
+
+    def get_run_status(self, run_id):
+        """Gets the status of a specific job run."""
+        import subprocess
+        import json
+
+        try:
+            cmd = ["databricks", "runs", "get", str(run_id)]
+            result = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "DATABRICKS_TOKEN": self.access_token, "DATABRICKS_HOST": f"https://{self.server_hostname}"})
+            
+            if result.returncode == 0:
+                data = json.loads(result.stdout)
+                state = data.get("state", {})
+                return {
+                    "life_cycle_state": state.get("life_cycle_state"),
+                    "result_state": state.get("result_state")
+                }
+            return {"status": "ERROR", "message": result.stderr.strip()}
+        except Exception as e:
+            return {"status": "EXCEPTION", "message": str(e)}
+
 
 # Singleton instance
 db_client = DatabricksClient()
