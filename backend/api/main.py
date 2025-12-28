@@ -172,10 +172,20 @@ async def get_warehouse_status():
 async def run_databricks_job(job_id: str):
     """Trigger a Databricks Job."""
     from backend.databricks.db_client import db_client
-    result = db_client.run_job(job_id)
+    
+    # Handle placeholder from frontend
+    target_job_id = job_id
+    if job_id == "default_refresh_job":
+        target_job_id = os.getenv("DATABRICKS_REFRESH_JOB_ID")
+        
+    if not target_job_id:
+        raise HTTPException(status_code=400, detail="Job ID not configured")
+        
+    result = db_client.run_job(target_job_id)
     if result["status"] == "ERROR":
         raise HTTPException(status_code=500, detail=result["message"])
     return result
+
 
 @app.get("/api/databricks/run-status/{run_id}")
 async def get_run_status(run_id: str):

@@ -1,26 +1,52 @@
-# Databricks-AI-Solution-Architect-Copilot
+# Databricks AI Solution Architect Copilot
 
 An AI-powered assistant designed specifically for Databricks Solution Architects to accelerate engagement intake and technical architecture design.
 
+![Dashboard](docs/screenshots/dashboard.png)
+
+## Overview
+
+The **Databricks AI Solution Architect Copilot** is a specialized tool developed to streamline the pre-sales and engagement delivery lifecycle for Databricks Professional Services. By leveraging Large Language Models (LLMs) and Databricks' best practices, it helps architects quickly translate customer requirements into robust, scalable Lakehouse architectures.
+
+## Visual Overview
+
+### 1. Engagement Intake
+Capture customer context, data volumes, and workload requirements through a structured interface.
+![Intake Form](docs/screenshots/intake_form.png)
+
+### 2. Solution Design Generation
+AI-driven recommendations for Databricks components, complete with architectural justifications.
+![Solution Design](docs/screenshots/solution_design.png)
+
+### 3. Pattern Library
+Access a collection of gold-standard architectures from previous successful engagements.
+![Pattern Library](docs/screenshots/pattern_library.png)
+
+### 4. Impact Dashboard
+Track productivity gains and monitor the adoption of standardized architectural patterns.
+![Impact Dashboard](docs/screenshots/dashboard.png)
+
 ## Features
 
-- **Engagement Intake Builder**: Structured capture of customer data sources, workloads, and constraints.
-- **AI Architecture Engine**: LLM-powered recommendations based on Databricks Professional Services best practices.
-- **Delta Lake Integration**: All engagement metadata and architectural decisions persisted in Delta Lake via Unity Catalog.
-- **Pattern Library**: Save and reuse gold-standard architectures across customer engagements.
-- **Impact Dashboard**: Visualize PS productivity gains and adoption metrics.
+- **Structured Engagement Intake**: specialized forms for capturing industry-specific data constraints and technical requirements.
+- **AI Architecture Engine**: Dynamic generation of tailored solution designs using state-of-the-art LLMs (Mistral, Llama 3, Gemini).
+- **Automated Documentation**: Generates architectural summaries and component-level justifications.
+- **Best Practices Integration**: Incorporates Databricks Medallion architecture and Unity Catalog governance by default.
+- **Pattern Reuse**: Centralized repository for saving and discovering high-impact architectural patterns.
+- **Productivity Analytics**: Visualize hours saved and design efficiency through the Impact Dashboard.
 
 ## Technical Stack
 
-- **Frontend**: React (Vite) + Lucide Icons
-- **Backend**: FastAPI + Pydantic
-- **AI Engine**: Supports multiple LLM providers:
-  - **HuggingFace** (FREE - Recommended) - Mistral-7B-Instruct
-  - **Groq** (FREE) - Llama 3.3 70B, extremely fast
-  - **Google Gemini** (FREE tier available)
-  - **OpenAI** (Paid)
-- **Data Layer**: Databricks SQL Warehouse, Delta Lake, Unity Catalog
-- **Analytics**: Dash + Plotly
+- **Frontend**: React 18, Vite, Tailwind CSS, Lucide Icons, Recharts
+- **Backend**: FastAPI (Python 3.10+), Pydantic v2
+- **AI Engine**: LangChain-based orchestration supporting:
+  - **HuggingFace** (Mistral-7B-Instruct)
+  - **Groq** (Llama 3.3 70B)
+  - **Google Gemini**
+- **Data Layer**: 
+  - **Primary**: Databricks SQL Warehouse, Delta Lake, Unity Catalog
+  - **Local (Optional)**: SQLite / ChromaDB for POC environments
+- **DevOps**: Docker ready, GitHub Actions CI/CD
 
 ## Quick Start
 
@@ -29,7 +55,7 @@ An AI-powered assistant designed specifically for Databricks Solution Architects
 ```bash
 # Create virtual environment
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate  # On Windows: venv\\Scripts\\activate
 
 # Install dependencies
 pip install -r requirements.txt
@@ -42,73 +68,47 @@ pip install -r requirements.txt
 cp .env.template .env
 ```
 
-**For FREE LLM (Recommended for POC):**
-- Sign up at [HuggingFace](https://huggingface.co/settings/tokens) for a free API token
-- Set `LLM_PROVIDER=huggingface` and add your `HUGGINGFACE_API_KEY`
+**Recommended Configuration (Free LLM):**
+- Get a free token at [HuggingFace](https://huggingface.co/settings/tokens).
+- Set `LLM_PROVIDER=huggingface` in your `.env`.
 
-**Alternative FREE options:**
-- **Groq** (faster): Get key at [console.groq.com](https://console.groq.com), set `LLM_PROVIDER=groq`
-- **Gemini**: Get key at [aistudio.google.com](https://aistudio.google.com/apikey), set `LLM_PROVIDER=gemini`
+### 3. Launch Application
 
-### 3. Start the Backend
-
+**Backend:**
 ```bash
 source venv/bin/activate
 python -c "import uvicorn; from backend.api.main import app; uvicorn.run(app, host='0.0.0.0', port=8000)"
 ```
 
-The API will be available at http://localhost:8000
-
-### 4. Start the Frontend
-
+**Frontend:**
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The UI will be available at http://localhost:5173
-
-### 5. (Optional) Databricks Setup
-
-Run the notebook `notebooks/01_setup_environment.py` in your Databricks workspace to initialize the Delta tables.
-
-## Demo Workflow
-
-1. **Intake**: Open the React UI and fill out the "New Engagement" form with customer details
-2. **Generate**: Click "Generate Solution Design" - the AI will analyze inputs and create a tailored architecture
-3. **Review**: Examine the component recommendations and justifications
-4. **Library**: Save successful architectures to the Pattern Library for reuse
-5. **Metrics**: Check the Impact Dashboard for PS productivity tracking
-
-## API Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Health check |
-| `/api/generate-architecture` | POST | Generate AI architecture recommendation |
-| `/api/patterns` | GET | List available patterns |
-| `/api/metrics` | GET | Get PS impact metrics |
+Visit `http://localhost:5173` to start using the Copilot.
 
 ## Project Structure
 
 ```
 ├── backend/
-│   ├── api/           # FastAPI routes
-│   ├── ai_engine/     # LLM orchestration (Groq/Gemini/OpenAI)
-│   ├── databricks/    # SQL Warehouse client
-│   └── ingestion/     # Engagement intake service
+│   ├── api/           # FastAPI routes and endpoint handlers
+│   ├── ai_engine/     # LLM orchestration and prompt engineering
+│   ├── databricks/    # Databricks SQL Warehouse & Unity Catalog integration
+│   └── ingestion/     # Core logic for handling engagement intake
 ├── frontend/
-│   ├── src/           # React components
-│   └── styles/        # Design system (CSS)
-├── notebooks/         # Databricks workspace assets
-├── dashboards/        # Dash/Plotly metrics app
-├── requirements.txt   # Python dependencies
-└── .env.template      # Environment configuration template
+│   ├── src/           # React component architecture
+│   │   ├── components/ # Reusable UI modules
+│   │   └── pages/      # Main application views
+│   └── styles/        # CSS design system (Tailwind + Custom)
+├── docs/              # Project documentation and screenshots
+├── notebooks/         # Databricks-native setup and maintenance notebooks
+└── requirements.txt   # Backend Python dependencies
 ```
 
-## Security
+## Security & Governance
 
-- All credentials stored in `.env` (excluded from git)
-- No secrets committed to repository
-- Token-based authentication for Databricks
+- **Credential Management**: Environment variables via `.env`.
+- **Data Privacy**: No customer data is stored in the LLM provider; metadata is persisted in customer-owned Delta Lake.
+- **Access Control**: Integrates with Unity Catalog for fine-grained security.

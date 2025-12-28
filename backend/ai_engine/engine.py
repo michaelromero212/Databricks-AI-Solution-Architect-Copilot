@@ -86,8 +86,8 @@ Always respond in valid JSON format with the following structure:
     
     def _call_huggingface(self, system_prompt: str, user_prompt: str) -> dict:
         """Call HuggingFace Inference API (free tier available)."""
-        # Using Mistral-7B-Instruct - good balance of speed and quality
-        model = os.getenv("HUGGINGFACE_MODEL", "mistralai/Mistral-7B-Instruct-v0.3")
+        # Using Mixtral-8x7B - more reliable on free Inference API
+        model = os.getenv("HUGGINGFACE_MODEL", "mistralai/Mixtral-8x7B-Instruct-v0.1")
         url = f"https://api-inference.huggingface.co/models/{model}"
         headers = {
             "Authorization": f"Bearer {self.huggingface_api_key}",
