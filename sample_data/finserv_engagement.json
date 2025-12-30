@@ -1,0 +1,16 @@
+{
+    "customerName": "First National Bank",
+    "industry": "Financial Services",
+    "dataSources": "Core banking system, credit card transactions, loan origination platform, fraud detection system, market data feeds, regulatory reporting systems",
+    "dataVolume": "100 TB - 1 PB",
+    "dataVelocity": "Real-time (Seconds)",
+    "workloads": [
+        "bi",
+        "streaming",
+        "ml",
+        "genai"
+    ],
+    "securityReqs": "SOC 2 Type II certified, PCI-DSS Level 1, encryption with customer-managed keys, audit logging for all data access, row-level security for sensitive accounts",
+    "timeline": "Phase 1: Data Platform Foundation (3 months), Phase 2: Real-time Fraud Detection (2 months), Phase 3: AI-powered Risk Scoring (3 months)",
+    "notes": "Migrating from legacy Hadoop cluster. Need real-time fraud detection, credit risk ML models, and a GenAI assistant for customer service agents."
+}

@@ -1,0 +1,175 @@
+[
+  {
+    "id": "513766eb3385",
+    "name": "Retail & E-commerce Lakehouse Platform",
+    "industry": "Retail & E-commerce",
+    "description": "For Acme Retail Corporation, we recommend a modern Lakehouse architecture leveraging Delta Lake as the unified storage layer. Given the 10 TB - 100 TB...",
+    "complexity": "High",
+    "tags": [
+      "Unity Catalog",
+      "Delta Lake",
+      "SQL Warehouse"
+    ],
+    "customerName": "Acme Retail Corporation",
+    "fullSummary": "For Acme Retail Corporation, we recommend a modern Lakehouse architecture leveraging Delta Lake as the unified storage layer. Given the 10 TB - 100 TB data volume and near real-time (minutes) processing requirements, this architecture provides the scalability, governance, and performance needed for enterprise workloads while maintaining cost efficiency through serverless compute options.",
+    "components": [
+      {
+        "name": "Unity Catalog",
+        "description": "Centralized governance layer for all data and AI assets across workspaces",
+        "justification": "Essential for Retail & E-commerce customers requiring enterprise-grade data governance, access control, and lineage tracking"
+      },
+      {
+        "name": "Delta Lake",
+        "description": "ACID-compliant storage layer with schema enforcement and time travel",
+        "justification": "Provides reliability and performance for 10 TB - 100 TB data volumes with optimized query patterns"
+      },
+      {
+        "name": "SQL Warehouse",
+        "description": "Serverless SQL compute for BI and ad-hoc analytics workloads",
+        "justification": "Enables cost-effective auto-scaling for variable analytical query patterns"
+      },
+      {
+        "name": "Databricks Jobs",
+        "description": "Orchestrated data pipelines with scheduling and monitoring",
+        "justification": "Supports near real-time (minutes) processing requirements with built-in retry logic and alerting"
+      },
+      {
+        "name": "MLflow",
+        "description": "End-to-end ML lifecycle management including experiment tracking and model registry",
+        "justification": "Enables reproducible ML workflows and streamlined model deployment for production use cases"
+      },
+      {
+        "name": "Delta Live Tables",
+        "description": "Declarative ETL framework for streaming and batch data pipelines",
+        "justification": "Simplifies real-time data processing with automatic error handling and data quality checks"
+      }
+    ],
+    "bestPractices": [
+      "Implement Medallion Architecture (Bronze/Silver/Gold) for progressive data quality",
+      "Use Unity Catalog for centralized access control and data lineage",
+      "Leverage Auto Loader for efficient incremental data ingestion",
+      "Configure SQL Warehouses with auto-scaling for cost optimization",
+      "Implement Delta Live Tables for declarative, maintainable ETL pipelines",
+      "Set up monitoring and alerting using Databricks Workflows"
+    ],
+    "savedAt": "2025-12-30T09:54:29.999542"
+  },
+  {
+    "id": "aa1944b5e414",
+    "name": "Healthcare & Life Sciences Lakehouse Platform",
+    "industry": "Healthcare & Life Sciences",
+    "description": "For HealthFirst Medical Group, we recommend a modern Lakehouse architecture leveraging Delta Lake as the unified storage layer. Given the 10 TB - 100 ...",
+    "complexity": "High",
+    "tags": [
+      "Unity Catalog",
+      "Delta Lake",
+      "SQL Warehouse"
+    ],
+    "customerName": "HealthFirst Medical Group",
+    "fullSummary": "For HealthFirst Medical Group, we recommend a modern Lakehouse architecture leveraging Delta Lake as the unified storage layer. Given the 10 TB - 100 TB data volume and near real-time (minutes) processing requirements, this architecture provides the scalability, governance, and performance needed for enterprise workloads while maintaining cost efficiency through serverless compute options.",
+    "components": [
+      {
+        "name": "Unity Catalog",
+        "description": "Centralized governance layer for all data and AI assets across workspaces",
+        "justification": "Essential for Healthcare & Life Sciences customers requiring enterprise-grade data governance, access control, and lineage tracking"
+      },
+      {
+        "name": "Delta Lake",
+        "description": "ACID-compliant storage layer with schema enforcement and time travel",
+        "justification": "Provides reliability and performance for 10 TB - 100 TB data volumes with optimized query patterns"
+      },
+      {
+        "name": "SQL Warehouse",
+        "description": "Serverless SQL compute for BI and ad-hoc analytics workloads",
+        "justification": "Enables cost-effective auto-scaling for variable analytical query patterns"
+      },
+      {
+        "name": "Databricks Jobs",
+        "description": "Orchestrated data pipelines with scheduling and monitoring",
+        "justification": "Supports near real-time (minutes) processing requirements with built-in retry logic and alerting"
+      },
+      {
+        "name": "MLflow",
+        "description": "End-to-end ML lifecycle management including experiment tracking and model registry",
+        "justification": "Enables reproducible ML workflows and streamlined model deployment for production use cases"
+      }
+    ],
+    "bestPractices": [
+      "Implement Medallion Architecture (Bronze/Silver/Gold) for progressive data quality",
+      "Use Unity Catalog for centralized access control and data lineage",
+      "Leverage Auto Loader for efficient incremental data ingestion",
+      "Configure SQL Warehouses with auto-scaling for cost optimization",
+      "Implement Delta Live Tables for declarative, maintainable ETL pipelines",
+      "Set up monitoring and alerting using Databricks Workflows"
+    ],
+    "savedAt": "2025-12-29T16:33:21.309038"
+  },
+  {
+    "id": "3708485cc93a",
+    "name": "Financial Services Lakehouse Platform",
+    "industry": "Financial Services",
+    "description": "For First National Bank, we recommend a modern Lakehouse architecture leveraging Delta Lake as the unified storage layer. Given the 100 TB - 1 PB data...",
+    "complexity": "High",
+    "tags": [
+      "Unity Catalog",
+      "Delta Lake",
+      "SQL Warehouse"
+    ],
+    "customerName": "First National Bank",
+    "fullSummary": "For First National Bank, we recommend a modern Lakehouse architecture leveraging Delta Lake as the unified storage layer. Given the 100 TB - 1 PB data volume and real-time (seconds) processing requirements, this architecture provides the scalability, governance, and performance needed for enterprise workloads while maintaining cost efficiency through serverless compute options.",
+    "components": [
+      {
+        "name": "Unity Catalog",
+        "description": "Centralized governance layer for all data and AI assets across workspaces",
+        "justification": "Essential for Financial Services customers requiring enterprise-grade data governance, access control, and lineage tracking"
+      },
+      {
+        "name": "Delta Lake",
+        "description": "ACID-compliant storage layer with schema enforcement and time travel",
+        "justification": "Provides reliability and performance for 100 TB - 1 PB data volumes with optimized query patterns"
+      },
+      {
+        "name": "SQL Warehouse",
+        "description": "Serverless SQL compute for BI and ad-hoc analytics workloads",
+        "justification": "Enables cost-effective auto-scaling for variable analytical query patterns"
+      },
+      {
+        "name": "Databricks Jobs",
+        "description": "Orchestrated data pipelines with scheduling and monitoring",
+        "justification": "Supports real-time (seconds) processing requirements with built-in retry logic and alerting"
+      },
+      {
+        "name": "MLflow",
+        "description": "End-to-end ML lifecycle management including experiment tracking and model registry",
+        "justification": "Enables reproducible ML workflows and streamlined model deployment for production use cases"
+      },
+      {
+        "name": "Delta Live Tables",
+        "description": "Declarative ETL framework for streaming and batch data pipelines",
+        "justification": "Simplifies real-time data processing with automatic error handling and data quality checks"
+      }
+    ],
+    "bestPractices": [
+      "Implement Medallion Architecture (Bronze/Silver/Gold) for progressive data quality",
+      "Use Unity Catalog for centralized access control and data lineage",
+      "Leverage Auto Loader for efficient incremental data ingestion",
+      "Configure SQL Warehouses with auto-scaling for cost optimization",
+      "Implement Delta Live Tables for declarative, maintainable ETL pipelines",
+      "Set up monitoring and alerting using Databricks Workflows"
+    ],
+    "savedAt": "2025-12-29T16:33:01.268486"
+  },
+  {
+    "id": "c0f122370d3e",
+    "name": "Test Design",
+    "industry": "Test",
+    "description": "Test summary",
+    "complexity": "Medium",
+    "tags": [],
+    "customerName": "Test",
+    "fullSummary": "Test summary",
+    "components": [],
+    "bestPractices": [],
+    "savedAt": "2025-12-29T16:32:19.120733"
+  }
+]

@@ -1,0 +1,15 @@
+{
+    "customerName": "Acme Retail Corporation",
+    "industry": "Retail & E-commerce",
+    "dataSources": "Point-of-sale systems, e-commerce platform, customer loyalty database, inventory management system, social media feeds",
+    "dataVolume": "10 TB - 100 TB",
+    "dataVelocity": "Near Real-time (Minutes)",
+    "workloads": [
+        "bi",
+        "streaming",
+        "ml"
+    ],
+    "securityReqs": "PCI-DSS compliance required for payment data, customer PII must be encrypted at rest and in transit, CCPA compliance for California customers",
+    "timeline": "Q1 2025 - Pilot with 3 flagship stores, Q2 2025 - Regional rollout, Q3 2025 - Enterprise-wide deployment",
+    "notes": "Looking to build a unified customer 360 view, real-time inventory optimization, and personalized marketing recommendations using ML models."
+}

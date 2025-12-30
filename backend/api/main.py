@@ -75,7 +75,10 @@ async def generate_architecture(intake: EngagementIntake):
 @app.get("/api/patterns")
 async def list_patterns():
     """Return available architecture patterns from the library."""
-    # Mock data for demo - in production, this would query Delta Lake
+    import json
+    patterns_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "saved_patterns.json")
+    
+    # Base patterns
     patterns = [
         {
             "id": "medallion-lakehouse",
@@ -110,7 +113,83 @@ async def list_patterns():
             "tags": ["Governance", "Multi-domain", "UC"]
         }
     ]
+    
+    # Add saved patterns from file
+    if os.path.exists(patterns_file):
+        try:
+            with open(patterns_file, 'r') as f:
+                saved_patterns = json.load(f)
+                patterns = saved_patterns + patterns
+        except Exception as e:
+            print(f"Error loading saved patterns: {e}")
+    
     return patterns
+
+class SavePatternRequest(BaseModel):
+    customerName: str
+    industry: str
+    designName: str
+    summary: str
+    components: List[Dict[str, str]]
+    bestPractices: List[str]
+    workloads: Optional[List[str]] = []
+
+@app.post("/api/patterns")
+async def save_pattern(pattern: SavePatternRequest):
+    """Save a new architecture pattern to the library."""
+    import json
+    import hashlib
+    
+    patterns_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "saved_patterns.json")
+    
+    # Generate unique ID from customer name and timestamp
+    pattern_id = hashlib.md5(f"{pattern.customerName}-{pattern.designName}".encode()).hexdigest()[:12]
+    
+    # Determine complexity based on workloads
+    complexity = "Medium"
+    if pattern.workloads:
+        if len(pattern.workloads) >= 3 or 'genai' in pattern.workloads:
+            complexity = "High"
+        elif len(pattern.workloads) >= 4:
+            complexity = "Very High"
+    
+    # Generate tags from components
+    tags = [comp.get("name", "") for comp in pattern.components[:3] if comp.get("name")]
+    
+    new_pattern = {
+        "id": pattern_id,
+        "name": pattern.designName,
+        "industry": pattern.industry,
+        "description": pattern.summary[:150] + "..." if len(pattern.summary) > 150 else pattern.summary,
+        "complexity": complexity,
+        "tags": tags,
+        "customerName": pattern.customerName,
+        "fullSummary": pattern.summary,
+        "components": pattern.components,
+        "bestPractices": pattern.bestPractices,
+        "savedAt": __import__('datetime').datetime.now().isoformat()
+    }
+    
+    # Load existing patterns
+    saved_patterns = []
+    if os.path.exists(patterns_file):
+        try:
+            with open(patterns_file, 'r') as f:
+                saved_patterns = json.load(f)
+        except Exception as e:
+            print(f"Error loading existing patterns: {e}")
+    
+    # Add new pattern (avoid duplicates by ID)
+    saved_patterns = [p for p in saved_patterns if p.get("id") != pattern_id]
+    saved_patterns.insert(0, new_pattern)
+    
+    # Save to file
+    try:
+        with open(patterns_file, 'w') as f:
+            json.dump(saved_patterns, f, indent=2)
+        return {"success": True, "patternId": pattern_id, "message": "Pattern saved to library"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/metrics")
 async def get_metrics():
@@ -164,14 +243,18 @@ async def get_metrics_insights():
 @app.get("/api/databricks/warehouse-status")
 async def get_warehouse_status():
     """Check the live status of the SQL Warehouse."""
-    from backend.databricks.db_client import db_client
-    status = db_client.get_warehouse_status()
-    return {"status": status}
+    try:
+        from databricks.db_client import db_client
+        status = db_client.get_warehouse_status()
+        return {"status": status}
+    except Exception as e:
+        print(f"Error checking warehouse status: {e}")
+        return {"status": "UNAVAILABLE"}
 
 @app.post("/api/databricks/run-job/{job_id}")
 async def run_databricks_job(job_id: str):
     """Trigger a Databricks Job."""
-    from backend.databricks.db_client import db_client
+    from databricks.db_client import db_client
     
     # Handle placeholder from frontend
     target_job_id = job_id
@@ -190,9 +273,53 @@ async def run_databricks_job(job_id: str):
 @app.get("/api/databricks/run-status/{run_id}")
 async def get_run_status(run_id: str):
     """Check the status of a specific job run."""
-    from backend.databricks.db_client import db_client
+    from databricks.db_client import db_client
     result = db_client.get_run_status(run_id)
     return result
+
+@app.get("/api/sample-data")
+async def list_sample_data():
+    """List available sample engagement files for demo import."""
+    import json
+    sample_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "sample_data")
+    
+    if not os.path.exists(sample_dir):
+        return {"samples": []}
+    
+    samples = []
+    for filename in os.listdir(sample_dir):
+        if filename.endswith('.json'):
+            filepath = os.path.join(sample_dir, filename)
+            try:
+                with open(filepath, 'r') as f:
+                    data = json.load(f)
+                    samples.append({
+                        "id": filename.replace('.json', ''),
+                        "name": data.get("customerName", filename),
+                        "industry": data.get("industry", "Unknown"),
+                        "filename": filename
+                    })
+            except Exception as e:
+                print(f"Error reading {filename}: {e}")
+    
+    return {"samples": samples}
+
+@app.get("/api/sample-data/{sample_id}")
+async def get_sample_data(sample_id: str):
+    """Get the contents of a sample engagement file."""
+    import json
+    sample_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "sample_data")
+    filepath = os.path.join(sample_dir, f"{sample_id}.json")
+    
+    if not os.path.exists(filepath):
+        raise HTTPException(status_code=404, detail="Sample not found")
+    
+    try:
+        with open(filepath, 'r') as f:
+            data = json.load(f)
+        return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
 

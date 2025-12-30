@@ -1,0 +1,15 @@
+{
+    "customerName": "HealthFirst Medical Group",
+    "industry": "Healthcare & Life Sciences",
+    "dataSources": "Electronic Health Records (EHR), medical imaging PACS, lab information systems, claims data, wearable device data streams, clinical trial databases",
+    "dataVolume": "10 TB - 100 TB",
+    "dataVelocity": "Near Real-time (Minutes)",
+    "workloads": [
+        "bi",
+        "ml",
+        "genai"
+    ],
+    "securityReqs": "HIPAA compliant infrastructure, PHI data must be de-identified for analytics, BAA required, access controls with clinical role-based permissions",
+    "timeline": "Q2 2025 - Infrastructure setup and compliance validation, Q3 2025 - Initial analytics dashboards, Q4 2025 - ML model deployment for patient risk stratification",
+    "notes": "Building a population health analytics platform with predictive models for patient readmission risk. Also interested in GenAI for clinical documentation assistance."
+}

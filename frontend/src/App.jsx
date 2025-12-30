@@ -26,11 +26,15 @@ import {
   FileText,
   Plus,
   CheckCircle,
-  Loader2
+  Loader2,
+  Upload,
+  ChevronDown,
+  History,
+  Trash2
 } from 'lucide-react';
 
 // Sidebar Component
-const Sidebar = ({ activeTab, setActiveTab }) => {
+const Sidebar = ({ activeTab, setActiveTab, engagementHistory = [], onLoadEngagement, onClearHistory }) => {
   const menuItems = [
     { id: 'intake', label: 'Engagement Intake', icon: ClipboardList },
     { id: 'architecture', label: 'Solution Design', icon: Map },
@@ -67,6 +71,68 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
             </div>
           ))}
         </div>
+
+        {engagementHistory.length > 0 && (
+          <div className="nav-section" style={{ marginTop: '1rem' }}>
+            <div className="nav-section-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <History size={12} />
+                Recent Engagements
+              </span>
+              {onClearHistory && (
+                <button
+                  onClick={onClearHistory}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: '0.25rem',
+                    cursor: 'pointer',
+                    color: 'var(--text-muted)',
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center'
+                  }}
+                  title="Clear history"
+                >
+                  <Trash2 size={12} />
+                </button>
+              )}
+            </div>
+            {engagementHistory.slice(0, 5).map((engagement, index) => (
+              <div
+                key={engagement.id || index}
+                onClick={() => onLoadEngagement && onLoadEngagement(engagement)}
+                className="nav-item"
+                style={{
+                  padding: '0.5rem 0.875rem',
+                  fontSize: '0.8125rem'
+                }}
+              >
+                <div style={{ flex: 1, overflow: 'hidden' }}>
+                  <div style={{
+                    fontWeight: 500,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    marginBottom: '0.125rem'
+                  }}>
+                    {engagement.customerName}
+                  </div>
+                  <div style={{
+                    fontSize: '0.6875rem',
+                    color: 'var(--text-muted)',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
+                  }}>
+                    {engagement.industry}
+                  </div>
+                </div>
+                <ChevronRight size={14} color="var(--text-muted)" />
+              </div>
+            ))}
+          </div>
+        )}
       </nav>
 
       <div className="sidebar-footer">
@@ -185,7 +251,7 @@ const DonutChart = ({ data }) => {
 };
 
 // Engagement Intake View
-const IntakeView = ({ onGenerate, isGenerating }) => {
+const IntakeView = ({ onGenerate, isGenerating, initialData, onDataLoaded }) => {
   const [formData, setFormData] = useState({
     customerName: '',
     industry: '',
@@ -196,6 +262,70 @@ const IntakeView = ({ onGenerate, isGenerating }) => {
     securityReqs: '',
     timeline: ''
   });
+
+  // Pre-populate form when initialData is provided (from history)
+  React.useEffect(() => {
+    if (initialData) {
+      setFormData({
+        customerName: initialData.customerName || '',
+        industry: initialData.industry || '',
+        dataSources: initialData.dataSources || '',
+        dataVolume: initialData.dataVolume || 'Less than 1 TB',
+        dataVelocity: initialData.dataVelocity || 'Batch (Daily/Weekly)',
+        workloads: initialData.workloads || [],
+        securityReqs: initialData.securityReqs || '',
+        timeline: initialData.timeline || ''
+      });
+      if (onDataLoaded) {
+        onDataLoaded();
+      }
+    }
+  }, [initialData]);
+
+  const [sampleFiles, setSampleFiles] = useState([]);
+  const [showImportMenu, setShowImportMenu] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+
+  // Fetch available sample files on mount
+  React.useEffect(() => {
+    const fetchSamples = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/api/sample-data');
+        if (response.ok) {
+          const data = await response.json();
+          setSampleFiles(data.samples || []);
+        }
+      } catch (error) {
+        console.error('Error fetching sample files:', error);
+      }
+    };
+    fetchSamples();
+  }, []);
+
+  const handleImportSample = async (sampleId) => {
+    setIsImporting(true);
+    setShowImportMenu(false);
+    try {
+      const response = await fetch(`http://localhost:8000/api/sample-data/${sampleId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setFormData({
+          customerName: data.customerName || '',
+          industry: data.industry || '',
+          dataSources: data.dataSources || '',
+          dataVolume: data.dataVolume || 'Less than 1 TB',
+          dataVelocity: data.dataVelocity || 'Batch (Daily/Weekly)',
+          workloads: data.workloads || [],
+          securityReqs: data.securityReqs || '',
+          timeline: data.timeline || ''
+        });
+      }
+    } catch (error) {
+      console.error('Error importing sample:', error);
+    } finally {
+      setIsImporting(false);
+    }
+  };
 
   const industries = [
     'Retail & E-commerce',
@@ -237,6 +367,62 @@ const IntakeView = ({ onGenerate, isGenerating }) => {
         title="New Engagement Intake"
         subtitle="Capture customer context to generate tailored architecture recommendations"
       >
+        <div style={{ position: 'relative' }}>
+          <button
+            className="btn btn-secondary"
+            onClick={() => setShowImportMenu(!showImportMenu)}
+            disabled={isImporting}
+          >
+            {isImporting ? (
+              <>
+                <Loader2 size={18} className="spin" />
+                Importing...
+              </>
+            ) : (
+              <>
+                <Upload size={18} />
+                Import Sample
+                <ChevronDown size={16} />
+              </>
+            )}
+          </button>
+          {showImportMenu && sampleFiles.length > 0 && (
+            <div style={{
+              position: 'absolute',
+              top: '100%',
+              right: 0,
+              marginTop: '0.5rem',
+              background: 'var(--bg-secondary)',
+              border: '1px solid var(--border-default)',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: 'var(--shadow-lg)',
+              minWidth: '280px',
+              zIndex: 100,
+              overflow: 'hidden'
+            }}>
+              <div style={{ padding: '0.5rem 0.75rem', borderBottom: '1px solid var(--border-subtle)', fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Sample Engagements
+              </div>
+              {sampleFiles.map((sample) => (
+                <div
+                  key={sample.id}
+                  onClick={() => handleImportSample(sample.id)}
+                  style={{
+                    padding: '0.75rem 1rem',
+                    cursor: 'pointer',
+                    borderBottom: '1px solid var(--border-subtle)',
+                    transition: 'background 0.15s ease'
+                  }}
+                  onMouseEnter={(e) => e.target.style.background = 'var(--bg-hover)'}
+                  onMouseLeave={(e) => e.target.style.background = 'transparent'}
+                >
+                  <div style={{ fontWeight: 500, marginBottom: '0.25rem' }}>{sample.name}</div>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{sample.industry}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
         <button className="btn btn-secondary">
           <FileText size={18} />
           Load Template
@@ -402,6 +588,9 @@ const IntakeView = ({ onGenerate, isGenerating }) => {
 
 // Architecture View
 const ArchitectureView = ({ architecture, engagement, onStartNew }) => {
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+
   // Map component names to icons
   const getIconForComponent = (name) => {
     const iconMap = {
@@ -414,6 +603,41 @@ const ArchitectureView = ({ architecture, engagement, onStartNew }) => {
       'Auto Loader': Cloud,
     };
     return iconMap[name] || Database;
+  };
+
+  const handleSaveToLibrary = async () => {
+    if (!architecture || !engagement) return;
+
+    setIsSaving(true);
+    try {
+      const response = await fetch('http://localhost:8000/api/patterns', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          customerName: engagement.customerName,
+          industry: engagement.industry,
+          designName: architecture.designName,
+          summary: architecture.summary,
+          components: architecture.components,
+          bestPractices: architecture.bestPractices,
+          workloads: engagement.workloads || []
+        }),
+      });
+
+      if (response.ok) {
+        setIsSaved(true);
+        setTimeout(() => setIsSaved(false), 3000); // Reset after 3 seconds
+      } else {
+        alert('Failed to save pattern');
+      }
+    } catch (error) {
+      console.error('Error saving pattern:', error);
+      alert('Error saving pattern to library');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
 
@@ -463,9 +687,30 @@ const ArchitectureView = ({ architecture, engagement, onStartNew }) => {
           <RefreshCw size={18} />
           Regenerate
         </button>
-        <button className="btn btn-primary">
-          <Library size={18} />
-          Save to Library
+        <button
+          className="btn btn-primary"
+          onClick={handleSaveToLibrary}
+          disabled={isSaving || isSaved}
+          style={{
+            background: isSaved ? 'var(--success)' : undefined
+          }}
+        >
+          {isSaving ? (
+            <>
+              <Loader2 size={18} className="spin" />
+              Saving...
+            </>
+          ) : isSaved ? (
+            <>
+              <CheckCircle size={18} />
+              Saved!
+            </>
+          ) : (
+            <>
+              <Library size={18} />
+              Save to Library
+            </>
+          )}
         </button>
       </PageHeader>
 
@@ -567,36 +812,25 @@ const ArchitectureView = ({ architecture, engagement, onStartNew }) => {
 
 // Pattern Library View
 const PatternsView = () => {
-  const patterns = [
-    {
-      name: 'Medallion Lakehouse',
-      industry: 'Cross-Industry',
-      description: 'Bronze-Silver-Gold architecture for progressive data refinement with Delta Lake.',
-      complexity: 'Medium',
-      tags: ['Delta Lake', 'ETL', 'Best Practice']
-    },
-    {
-      name: 'Real-time Analytics Platform',
-      industry: 'Retail',
-      description: 'Streaming ingestion with Delta Live Tables for sub-minute freshness dashboards.',
-      complexity: 'High',
-      tags: ['Streaming', 'DLT', 'Auto Loader']
-    },
-    {
-      name: 'ML Feature Store',
-      industry: 'Financial Services',
-      description: 'Centralized feature engineering with Unity Catalog and Feature Store integration.',
-      complexity: 'High',
-      tags: ['MLflow', 'Feature Store', 'UC']
-    },
-    {
-      name: 'Data Mesh Foundation',
-      industry: 'Enterprise',
-      description: 'Domain-oriented data products with self-serve infrastructure and governance.',
-      complexity: 'Very High',
-      tags: ['Governance', 'Multi-domain', 'UC']
-    },
-  ];
+  const [patterns, setPatterns] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  React.useEffect(() => {
+    const fetchPatterns = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/api/patterns');
+        if (response.ok) {
+          const data = await response.json();
+          setPatterns(data);
+        }
+      } catch (error) {
+        console.error('Error fetching patterns:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchPatterns();
+  }, []);
 
   return (
     <>
@@ -605,34 +839,43 @@ const PatternsView = () => {
         subtitle="Reusable architecture patterns from successful engagements"
       >
         <SearchInput placeholder="Search patterns..." />
-        <button className="btn btn-primary">
-          <Plus size={18} />
-          Add Pattern
+        <button className="btn btn-secondary" onClick={() => window.location.reload()}>
+          <RefreshCw size={18} />
+          Refresh
         </button>
       </PageHeader>
 
       <div className="page-body">
-        <div className="pattern-grid">
-          {patterns.map((pattern, i) => (
-            <div key={i} className="pattern-card">
-              <div className="pattern-header">
-                <div>
-                  <h3 className="pattern-title">{pattern.name}</h3>
-                  <p className="pattern-industry">{pattern.industry}</p>
+        {isLoading ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem' }}>
+            <Loader2 size={32} className="spin" color="var(--accent-primary)" />
+          </div>
+        ) : (
+          <div className="pattern-grid">
+            {patterns.map((pattern, i) => (
+              <div key={pattern.id || i} className="pattern-card">
+                <div className="pattern-header">
+                  <div>
+                    <h3 className="pattern-title">{pattern.name}</h3>
+                    <p className="pattern-industry">{pattern.industry}</p>
+                  </div>
+                  <span className={`badge ${pattern.complexity === 'High' || pattern.complexity === 'Very High' ? 'badge-warning' : 'badge-success'}`}>
+                    {pattern.complexity}
+                  </span>
                 </div>
-                <span className={`badge ${pattern.complexity === 'High' || pattern.complexity === 'Very High' ? 'badge-warning' : 'badge-success'}`}>
-                  {pattern.complexity}
-                </span>
+                <p className="pattern-description">{pattern.description}</p>
+                <div className="pattern-tags">
+                  {(pattern.tags || []).map((tag, j) => (
+                    <span key={j} className="tag">{tag}</span>
+                  ))}
+                  {pattern.customerName && (
+                    <span className="tag primary">Saved</span>
+                  )}
+                </div>
               </div>
-              <p className="pattern-description">{pattern.description}</p>
-              <div className="pattern-tags">
-                {pattern.tags.map((tag, j) => (
-                  <span key={j} className="tag">{tag}</span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
@@ -832,6 +1075,43 @@ function App() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentEngagement, setCurrentEngagement] = useState(null);
   const [currentArchitecture, setCurrentArchitecture] = useState(null);
+  const [engagementHistory, setEngagementHistory] = useState(() => {
+    // Load from localStorage on initial render
+    const saved = localStorage.getItem('engagementHistory');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [selectedHistoryEngagement, setSelectedHistoryEngagement] = useState(null);
+
+  // Save history to localStorage whenever it changes
+  React.useEffect(() => {
+    localStorage.setItem('engagementHistory', JSON.stringify(engagementHistory));
+  }, [engagementHistory]);
+
+  const addToHistory = (engagement, architecture) => {
+    const historyEntry = {
+      id: Date.now().toString(),
+      ...engagement,
+      architecture,
+      timestamp: new Date().toISOString()
+    };
+    setEngagementHistory(prev => [historyEntry, ...prev.filter(e => e.customerName !== engagement.customerName)].slice(0, 10));
+  };
+
+  const handleLoadEngagement = (engagement) => {
+    setSelectedHistoryEngagement(engagement);
+    setCurrentEngagement(engagement);
+    if (engagement.architecture) {
+      setCurrentArchitecture(engagement.architecture);
+    }
+    setActiveTab('architecture');
+  };
+
+  const handleClearHistory = () => {
+    if (confirm('Are you sure you want to clear all recent engagements?')) {
+      setEngagementHistory([]);
+      localStorage.removeItem('engagementHistory');
+    }
+  };
 
   const handleGenerate = async (formData) => {
     setIsGenerating(true);
@@ -852,20 +1132,22 @@ function App() {
 
       const result = await response.json();
 
-      setCurrentEngagement(formData);
-      setCurrentArchitecture({
+      const architecture = {
         designName: result.design_name,
         summary: result.summary,
         components: result.components,
         bestPractices: result.ps_best_practices
-      });
+      };
+
+      setCurrentEngagement(formData);
+      setCurrentArchitecture(architecture);
+      addToHistory(formData, architecture);
 
       setActiveTab('architecture');
     } catch (error) {
       console.error('Error generating architecture:', error);
       // Fallback to mock response if backend is not available
-      setCurrentEngagement(formData);
-      setCurrentArchitecture({
+      const architecture = {
         designName: `${formData.industry} Lakehouse Platform`,
         summary: `Based on ${formData.customerName}'s requirements in the ${formData.industry} sector, we recommend a modern Lakehouse architecture leveraging Delta Lake for unified batch and streaming data processing. Given the ${formData.dataVolume} data volume and ${formData.dataVelocity} velocity requirements, this architecture will provide the scalability and performance needed while maintaining enterprise-grade governance through Unity Catalog.`,
         components: [
@@ -881,7 +1163,11 @@ function App() {
           'Configure SQL Warehouses with auto-scaling for cost optimization',
           'Implement Delta Live Tables for declarative ETL pipelines'
         ]
-      });
+      };
+
+      setCurrentEngagement(formData);
+      setCurrentArchitecture(architecture);
+      addToHistory(formData, architecture);
       setActiveTab('architecture');
     } finally {
       setIsGenerating(false);
@@ -891,7 +1177,14 @@ function App() {
   const renderContent = () => {
     switch (activeTab) {
       case 'intake':
-        return <IntakeView onGenerate={handleGenerate} isGenerating={isGenerating} />;
+        return (
+          <IntakeView
+            onGenerate={handleGenerate}
+            isGenerating={isGenerating}
+            initialData={selectedHistoryEngagement}
+            onDataLoaded={() => setSelectedHistoryEngagement(null)}
+          />
+        );
       case 'architecture':
         return (
           <ArchitectureView
@@ -905,13 +1198,26 @@ function App() {
       case 'metrics':
         return <MetricsView />;
       default:
-        return <IntakeView onGenerate={handleGenerate} isGenerating={isGenerating} />;
+        return (
+          <IntakeView
+            onGenerate={handleGenerate}
+            isGenerating={isGenerating}
+            initialData={selectedHistoryEngagement}
+            onDataLoaded={() => setSelectedHistoryEngagement(null)}
+          />
+        );
     }
   };
 
   return (
     <div className="app-container">
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        engagementHistory={engagementHistory}
+        onLoadEngagement={handleLoadEngagement}
+        onClearHistory={handleClearHistory}
+      />
       <main className="main-content">
         {renderContent()}
       </main>
@@ -920,3 +1226,4 @@ function App() {
 }
 
 export default App;
+

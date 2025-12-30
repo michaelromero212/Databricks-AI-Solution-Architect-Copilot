@@ -11,19 +11,26 @@ The **Databricks AI Solution Architect Copilot** is a specialized tool developed
 ## Visual Overview
 
 ### 1. Engagement Intake
-Capture customer context, data volumes, and workload requirements through a structured interface.
+Capture customer context through a streamlined intake form. Use **Import Sample** to quickly load pre-configured demo engagements, or manually enter customer details, data sources, workload types, and compliance requirements.
+
 ![Intake Form](docs/screenshots/intake_form.png)
 
+**With Sample Data Imported:**
+![Intake Form Filled](docs/screenshots/intake_form_filled.png)
+
 ### 2. Solution Design Generation
-AI-driven recommendations for Databricks components, complete with architectural justifications.
+AI-powered architecture recommendations featuring component justifications, PS best practices, and engagement details. **Save to Library** preserves patterns for future reuse.
+
 ![Solution Design](docs/screenshots/solution_design.png)
 
 ### 3. Pattern Library
-Access a collection of gold-standard architectures from previous successful engagements.
+Browse saved architecture patterns alongside curated templates. Patterns saved from engagements are marked with a "Saved" badge and appear at the top.
+
 ![Pattern Library](docs/screenshots/pattern_library.png)
 
 ### 4. Impact Dashboard
-Track productivity gains and monitor the adoption of standardized architectural patterns.
+Track productivity metrics, industry breakdown, and workload distribution. Includes live SQL Warehouse status and AI-generated insights.
+
 ![Impact Dashboard](docs/screenshots/dashboard.png)
 
 ## Features
